@@ -62,6 +62,17 @@ import {
   gameNodeStatus
 } from './gameDownloadManager.js';
 import {
+  addDirectJob,
+  acknowledgeJob,
+  cancelJob as cancelDirectJob,
+  clearHistory as clearDirectHistory,
+  deleteJob as deleteDirectJob,
+  getJob as getDirectJob,
+  getJobs as getDirectJobs,
+  nodeStatus as directNodeStatus,
+  resolveJobFile
+} from './directDownloadManager.js';
+import {
   handleDriveDirect,
   handleDriveHls,
   handleTorrentHls,
@@ -1148,6 +1159,76 @@ app.delete('/api/game/downloads/history', requireAuth, (req, res) => {
 app.get('/api/game/status', requireAuth, (req, res) => {
   res.json({ success: true, service: 'butfree games downloader', ...gameNodeStatus() });
 });
+
+// -------------------------------------------------------------
+// Direct-to-user downloads (no Google Drive involved)
+// -------------------------------------------------------------
+app.post('/api/direct/download', requireAuth, (req, res) => {
+  try {
+    const job = addDirectJob(req.body || {});
+    res.json({
+      success: true,
+      message: 'Direct download job added to queue',
+      job: { id: job.id, kind: job.kind, title: job.title, status: job.status, stage: job.stage },
+    });
+  } catch (err) {
+    res.status(400).json({ success: false, error: err.message });
+  }
+});
+
+app.get('/api/direct/downloads', requireAuth, (req, res) => {
+  res.json({ success: true, downloads: getDirectJobs(req.query.userId || null) });
+});
+
+app.get('/api/direct/status', requireAuth, (req, res) => {
+  res.json({ success: true, status: 'online', ...directNodeStatus() });
+});
+
+app.get('/api/direct/download/:id', requireAuth, (req, res) => {
+  const job = getDirectJob(req.params.id);
+  if (!job) return res.status(404).json({ success: false, error: 'Job not found' });
+  res.json({ success: true, job });
+});
+
+app.post('/api/direct/download/:id/cancel', requireAuth, (req, res) => {
+  res.json({ success: true, cancelled: cancelDirectJob(req.params.id) });
+});
+
+app.post('/api/direct/download/:id/ack', requireAuth, (req, res) => {
+  res.json({ success: true, acknowledged: acknowledgeJob(req.params.id) });
+});
+
+app.delete('/api/direct/download/:id', requireAuth, (req, res) => {
+  res.json({ success: true, deleted: deleteDirectJob(req.params.id) });
+});
+
+app.delete('/api/direct/downloads/history', requireAuth, (req, res) => {
+  const userId = req.query.userId || req.body?.userId || null;
+  res.json({ success: true, count: clearDirectHistory(userId) });
+});
+
+/** Serve a completed file as a normal attachment so the desktop app can pull it. */
+const handleDirectFile = (req, res) => {
+  const full = resolveJobFile(req.params.jobId, req.params[0] || '');
+  if (!full) return res.status(404).json({ success: false, error: 'File not found' });
+
+  const fileName = path.basename(full).replace(/["\r\n]/g, '_');
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Content-Type', 'application/octet-stream');
+  res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+  res.setHeader('Content-Length', fs.statSync(full).size);
+
+  if (req.method === 'HEAD') return res.end();
+  const stream = fs.createReadStream(full);
+  stream.on('error', () => {
+    if (!res.headersSent) res.status(500).end();
+    else res.end();
+  });
+  stream.pipe(res);
+};
+
+app.get('/api/direct/file/:jobId/*', requireAuth, handleDirectFile);
+app.head('/api/direct/file/:jobId/*', requireAuth, handleDirectFile);
 
 app.use((err, req, res, next) => {
   console.error('[Downloader Unhandled Error]:', err.message);

@@ -1,5 +1,6 @@
 node_modules/
 downloads/
+direct-downloads/
 logs/
 download_history.json
 .env

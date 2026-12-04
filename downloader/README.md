@@ -88,3 +88,20 @@ Both `fraudio` and `freevee` are configured to automatically fall back to `DOWNL
 | `GET` | `/api/downloads` | Lists all active and recent audio jobs |
 | `POST` | `/api/download/:id/cancel` | Cancels an ongoing audio transfer |
 | `DELETE` | `/api/download/:id` | Removes a job record |
+
+### Direct-to-user downloads (no Google Drive)
+Used by the DAP Manager desktop app when its "Download Server Mode" is enabled.
+All routes require the `x-node-key` header.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/api/direct/download` | Queues a direct job. Body: `kind` (`audiobook`/`music`/`youtube`/`bandcamp`), `magnet` + `infoHash` for torrents, or `entries[]`/`sourceUrl` + `videoId`, `format` (`mp3`/`m4a`), `quality`, `cookiesContent` |
+| `GET` | `/api/direct/download/:id` | Job status incl. `percent`, `stage`, and completed `files[]` (`name`, `path`, `size`) |
+| `GET` | `/api/direct/downloads` | Lists direct jobs (optional `?userId=`) |
+| `GET` | `/api/direct/status` | Health + queue counts |
+| `GET` | `/api/direct/file/:jobId/:path` | Streams a completed file as an attachment |
+| `POST` | `/api/direct/download/:id/cancel` | Cancels a queued/active job |
+| `POST` | `/api/direct/download/:id/ack` | Client confirms all files were fetched; server deletes the staging dir |
+| `DELETE` | `/api/direct/download/:id` | Deletes a job and its files |
+
+Completed job files are kept in `downloader/direct-downloads/<jobId>/` until the client acknowledges them, or for `DIRECT_MAX_AGE_MINUTES` (default 180). Set `DIRECT_DOWNLOADS_DIR` / `DIRECT_MAX_CONCURRENT` to change the cache location / concurrency.

@@ -6,11 +6,11 @@ import RssFeedsView from './RssFeedsView.jsx';
 // What's On now hosts everything discoverable in one place:
 // trending titles plus the former RSS Releases section content.
 const WHATS_ON_TABS = [
+  { id: 'tvrss', label: 'TV RSS' },
+  { id: 'moviesrss', label: 'Movies RSS' },
   { id: 'all', label: 'All' },
   { id: 'tv', label: 'TV' },
   { id: 'movies', label: 'Movies' },
-  { id: 'tvrss', label: 'TV RSS' },
-  { id: 'moviesrss', label: 'Movies RSS' },
   { id: 'comingsoon', label: 'Coming Soon' },
   { id: 'wishlist', label: 'Wish List' }
 ];
@@ -21,7 +21,7 @@ export default function WhatsOnView({
   onPlayOnDemand,
   favorites = [],
   onToggleFavorite,
-  tab = 'all',
+  tab = 'tvrss',
   onTabChange,
   folders,
   onOpenSettings,
@@ -33,7 +33,7 @@ export default function WhatsOnView({
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  const activeTab = tab || 'all';
+  const activeTab = tab || 'tvrss';
   const setTab = onTabChange || (() => {});
   const isTrendingTab = ['all', 'tv', 'movies'].includes(activeTab);
 

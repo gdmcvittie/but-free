@@ -46,7 +46,7 @@ function CloudAppContent() {
     error: null
   });
   const [activeTab, setActiveTab] = useState('whatson'); // 'whatson' | 'channels' | 'services' | 'ondemand' | 'faves'
-  const [whatsOnTab, setWhatsOnTab] = useState('all'); // What's On sub-tab: 'all' | 'tv' | 'movies' | 'tvrss' | 'moviesrss' | 'comingsoon' | 'wishlist'
+  const [whatsOnTab, setWhatsOnTab] = useState('tvrss'); // What's On sub-tab: 'tvrss' | 'moviesrss' | 'all' | 'tv' | 'movies' | 'comingsoon' | 'wishlist'
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isDownloadsOpen, setIsDownloadsOpen] = useState(false);
   const [activeDownloadsCount, setActiveDownloadsCount] = useState(0);
