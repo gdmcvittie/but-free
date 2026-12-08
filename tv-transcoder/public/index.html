@@ -4,107 +4,955 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>TV Transcoder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root { color-scheme: dark; }
-  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:#0f1115; color:#e6e6e6; margin:0; padding:24px; }
-  .container { max-width: 960px; margin: 0 auto; }
-  h1 { margin:0 0 8px; }
-  .card { background:#1a1d24; border:1px solid #2a2f3a; border-radius:12px; padding:16px; margin-bottom:16px; }
-  label { display:block; font-size:13px; color:#9aa3b2; margin-bottom:6px; }
-  input, select, button { font:inherit; }
-  input[type=text], select { width:100%; padding:10px 12px; border-radius:8px; border:1px solid #2a2f3a; background:#0f1115; color:#e6e6e6; box-sizing:border-box; }
-  button { padding:10px 16px; border-radius:8px; border:none; background:#3b82f6; color:#fff; cursor:pointer; font-weight:600; }
-  button.secondary { background:#2a2f3a; }
-  button.danger { background:#dc2626; }
-  .row { display:flex; gap:12px; align-items:end; flex-wrap:wrap; }
-  .row > div { flex:1; min-width:200px; }
-  .status { font-size:13px; color:#9aa3b2; }
-  .job { border-top:1px solid #2a2f3a; padding:12px 0; }
-  .job:first-child { border-top:none; }
-  .progress { height:8px; background:#2a2f3a; border-radius:4px; overflow:hidden; margin:8px 0; }
-  .progress > div { height:100%; background:#3b82f6; width:0%; transition:width .3s; }
-  .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; background:#2a2f3a; }
-  .badge.running { background:#1d4ed8; }
-  .badge.completed { background:#16a34a; }
-  .badge.failed { background:#dc2626; }
-  .muted { color:#9aa3b2; font-size:13px; }
-  code { background:#0f1115; padding:2px 6px; border-radius:4px; word-break:break-all; }
-  .files { max-height:240px; overflow:auto; border:1px solid #2a2f3a; border-radius:8px; }
-  .file { padding:8px 12px; cursor:pointer; border-bottom:1px solid #2a2f3a; }
-  .file:hover { background:#22262f; }
-  .file.selected { background:#1e3a8a; }
+  :root {
+    color-scheme: dark;
+    /* Adobe Photoshop Workstation Dark Palette */
+    --bg-main: #181818;
+    --bg-sidebar: #1e1e1e;
+    --bg-topbar: #242424;
+    --bg-panel: #222222;
+    --bg-panel-elevated: #282828;
+    --bg-input: #161616;
+    --border-panel: #343434;
+    --border-subtle: #2a2a2a;
+    --border-focus: #31a8ff;
+
+    --primary: #31a8ff;
+    --primary-btn: #0078d4;
+    --primary-btn-hover: #1084d8;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+
+    --text-main: #e6e6e6;
+    --text-muted: #999999;
+    --text-dim: #6e6e6e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; width: 100%; overflow: hidden; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg-main);
+    color: var(--text-main);
+    font-size: 13px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+  }
+
+  /* Photoshop Scrollbars */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: #181818; }
+  ::-webkit-scrollbar-thumb { background: #383838; border-radius: 2px; border: 1px solid #222; }
+  ::-webkit-scrollbar-thumb:hover { background: #4a4a4a; }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: 232px;
+    min-width: 232px;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border-panel);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    user-select: none;
+  }
+
+  .sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 14px 16px;
+    background: #232323;
+    border-bottom: 1px solid var(--border-panel);
+  }
+
+  .ps-badge {
+    width: 34px;
+    height: 34px;
+    background: #001a2e;
+    border: 1.5px solid var(--primary);
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--primary);
+    letter-spacing: -0.5px;
+    flex-shrink: 0;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  }
+
+  .brand-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    color: #fff;
+    line-height: 1.15;
+  }
+
+  .brand-sub {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--primary);
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .sidebar-section-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 14px 16px 6px;
+  }
+
+  .sidebar-nav {
+    flex: 1;
+    overflow-y: auto;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 11px;
+    border-radius: 3px;
+    cursor: pointer;
+    color: #bdbdbd;
+    font-weight: 500;
+    font-size: 12.5px;
+    border: 1px solid transparent;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+  }
+
+  .nav-item:hover {
+    background: #282828;
+    color: #fff;
+  }
+
+  .nav-item.active {
+    background: #172736;
+    color: #fff;
+    border-color: #244b6b;
+    font-weight: 600;
+  }
+
+  .nav-item.active .nav-icon {
+    color: var(--primary);
+  }
+
+  .nav-icon {
+    width: 16px;
+    text-align: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .nav-label { flex: 1; }
+
+  .nav-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 2px;
+    background: #2d2d2d;
+    color: #bdbdbd;
+    border: 1px solid #3c3c3c;
+  }
+
+  .nav-pill.live {
+    background: #142b1f;
+    color: #86efac;
+    border-color: #235737;
+  }
+
+  .sidebar-footer {
+    padding: 12px;
+    border-top: 1px solid var(--border-panel);
+    background: #1b1b1b;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sidebar-account {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 10px;
+    background: #232323;
+    border: 1px solid var(--border-panel);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: border-color 0.12s;
+  }
+
+  .sidebar-account:hover { border-color: var(--primary); }
+
+  .account-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #666;
+    flex-shrink: 0;
+  }
+
+  .account-dot.connected {
+    background: var(--emerald);
+    box-shadow: 0 0 6px var(--emerald);
+  }
+
+  .account-meta { min-width: 0; flex: 1; }
+  .account-title { font-size: 11.5px; font-weight: 600; color: #e6e6e6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .account-sub { font-size: 10px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ── Main Workspace ── */
+  .workspace {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 100vh;
+    background: var(--bg-main);
+  }
+
+  .topbar {
+    height: 48px;
+    min-height: 48px;
+    background: var(--bg-topbar);
+    border-bottom: 1px solid var(--border-panel);
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .topbar-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .topbar-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.2px;
+  }
+
+  .topbar-sub {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .topbar-status-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    background: #14241b;
+    border: 1px solid #234f31;
+    color: #86efac;
+    border-radius: 2px;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--emerald);
+    border-radius: 50%;
+    box-shadow: 0 0 6px var(--emerald);
+  }
+
+  .ip-pill {
+    padding: 3px 9px;
+    background: #1b242e;
+    border: 1px solid #2a4661;
+    color: #7cc4fa;
+    border-radius: 2px;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 500;
+  }
+
+  .content-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 22px 28px;
+  }
+
+  .view-panel { display: none; max-width: 1080px; }
+  .view-panel.active { display: block; }
+
+  /* ── Photoshop Panels / Cards ── */
+  .card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-panel);
+    border-radius: 3px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    background: #272727;
+    border-bottom: 1px solid var(--border-panel);
+    flex-wrap: wrap;
+  }
+
+  .card-header h3 {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #f0f0f0;
+    margin: 0;
+  }
+
+  .card-body {
+    padding: 14px;
+  }
+
+  /* ── Form Controls ── */
+  label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+    letter-spacing: 0.2px;
+  }
+
+  input, select, button { font: inherit; }
+
+  input[type=text], select {
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 2px;
+    border: 1px solid #3a3a3a;
+    background: var(--bg-input);
+    color: var(--text-main);
+    font-size: 12.5px;
+    outline: none;
+    transition: border-color 0.12s;
+  }
+
+  input[type=text]:focus, select:focus {
+    border-color: var(--border-focus);
+  }
+
+  button {
+    padding: 7px 13px;
+    border-radius: 2px;
+    border: 1px solid #31a8ff;
+    background: var(--primary-btn);
+    color: #fff;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 12px;
+    transition: background 0.12s, border-color 0.12s, opacity 0.12s;
+    white-space: nowrap;
+  }
+
+  button:hover { background: var(--primary-btn-hover); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  button.secondary {
+    background: #2e2e2e;
+    border-color: #444444;
+    color: #e2e2e2;
+  }
+  button.secondary:hover { background: #383838; border-color: #555; }
+
+  button.danger {
+    background: #7f1d1d;
+    border-color: #b91c1c;
+    color: #fecaca;
+  }
+  button.danger:hover { background: #991b1b; }
+
+  .row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+  }
+  .row > div { flex: 1; min-width: 180px; }
+
+  .status { font-size: 12.5px; color: #c4c4c4; }
+  .muted { color: var(--text-muted); font-size: 12px; }
+
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    background: #141414;
+    border: 1px solid #2e2e2e;
+    padding: 4px 8px;
+    border-radius: 2px;
+    color: #7cc4fa;
+    word-break: break-all;
+    display: inline-block;
+  }
+
+  .url-box {
+    background: #171717;
+    border: 1px solid var(--border-subtle);
+    border-radius: 2px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .url-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .url-row > div:first-child { flex: 1; min-width: 220px; }
+
+  /* ── Lists / Files / Jobs ── */
+  .files {
+    max-height: 260px;
+    overflow-y: auto;
+    border: 1px solid var(--border-panel);
+    border-radius: 2px;
+    background: #181818;
+  }
+
+  .file {
+    padding: 8px 11px;
+    cursor: pointer;
+    border-bottom: 1px solid #262626;
+    font-size: 12.5px;
+  }
+  .file:last-child { border-bottom: none; }
+  .file:hover { background: #232323; }
+  .file.selected { background: #172d44; border-left: 2px solid var(--primary); }
+
+  .job {
+    border-top: 1px solid var(--border-subtle);
+    padding: 11px 0;
+  }
+  .job:first-child { border-top: none; padding-top: 0; }
+  .job:last-child { padding-bottom: 0; }
+
+  .progress {
+    height: 6px;
+    background: #151515;
+    border: 1px solid #2e2e2e;
+    border-radius: 2px;
+    overflow: hidden;
+    margin: 7px 0;
+  }
+  .progress > div {
+    height: 100%;
+    background: var(--primary);
+    width: 0%;
+    transition: width .3s;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 2px;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    background: #2b2b2b;
+    border: 1px solid #3c3c3c;
+    color: #cccccc;
+  }
+  .badge.running { background: #142a42; border-color: #2563eb; color: #93c5fd; }
+  .badge.completed { background: #13291d; border-color: #16a34a; color: #86efac; }
+  .badge.failed { background: #2d1414; border-color: #dc2626; color: #fca5a5; }
+
+  .log-box {
+    margin-top: 10px;
+    padding: 9px 11px;
+    background: #141414;
+    border: 1px solid #2b2b2b;
+    border-radius: 2px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #9e9e9e;
+    max-height: 130px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+  }
+
+  .stat-tile {
+    background: #1a1a1a;
+    border: 1px solid var(--border-subtle);
+    border-radius: 2px;
+    padding: 11px 13px;
+  }
+
+  .stat-tile-label {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+    font-weight: 700;
+  }
+
+  .stat-tile-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: #fff;
+    font-weight: 600;
+    word-break: break-all;
+  }
+
+  @media (max-width: 760px) {
+    body { flex-direction: column; }
+    .sidebar { width: 100%; min-width: 0; height: auto; border-right: none; border-bottom: 1px solid var(--border-panel); }
+    .sidebar-nav { flex-direction: row; overflow-x: auto; padding: 6px 8px; }
+    .sidebar-section-label, .sidebar-footer { display: none; }
+    .workspace { height: auto; flex: 1; }
+  }
 </style>
 </head>
 <body>
-<div class="container">
-  <h1>TV Transcoder</h1>
-  <p class="muted">Transcode Google Drive videos to Roku-friendly HLS on this PC. Reachable from any browser on your network.</p>
-
-  <div class="card">
-    <h3>Google Drive</h3>
-    <div id="authStatus" class="status">Checking...</div>
-    <div style="margin-top:8px;">
-      <button id="loginBtn" class="secondary">Connect Google Drive</button>
-      <button id="logoutBtn" class="secondary" style="display:none;">Disconnect</button>
-    </div>
-    <div style="margin-top:12px;">
-      <label>Or paste a Drive file ID / URL</label>
-      <input id="fileId" type="text" placeholder="1AbC... or https://drive.google.com/file/d/..." />
-    </div>
-    <div style="margin-top:8px;">
-      <button id="loadFileBtn" class="secondary">Load File Info</button>
-      <button id="browseBtn" class="secondary">Browse Drive Videos</button>
-    </div>
-    <div id="fileInfo" class="muted" style="margin-top:8px;"></div>
-    <div id="fileList" class="files" style="margin-top:8px; display:none;"></div>
-  </div>
-
-  <div class="card">
-    <h3>Transcode Settings</h3>
-    <div class="row">
-      <div>
-        <label>Resolution / Preset</label>
-        <select id="setting">
-          <option value="360p">360p - Mobile / Fast</option>
-          <option value="480p">480p - Low bandwidth</option>
-          <option value="720p" selected>720p - Roku Balanced (recommended)</option>
-          <option value="1080p">1080p - High quality</option>
-        </select>
-      </div>
-      <div>
-        <label>Title (optional)</label>
-        <input id="title" type="text" placeholder="My Video" />
-      </div>
-      <div style="flex:0;">
-        <button id="startBtn">Start Transcode</button>
-      </div>
+<!-- ── Adobe Photoshop-Style Sidebar ── -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="ps-badge">Tv</div>
+    <div>
+      <div class="brand-title">TV TRANSCODER</div>
+      <div class="brand-sub">Workstation</div>
     </div>
   </div>
 
-  <div class="card">
-    <h3>Network & Roku Auto-Discovery</h3>
-    <div class="row">
-      <div>
-        <label>Detected Local Network IP (for Roku)</label>
-        <div><code id="localIpDisplay" style="font-size:16px; font-weight:bold; color:#60a5fa;">Detecting...</code></div>
-      </div>
-      <div>
-        <label>Auto-Discovery Status</label>
-        <div id="discoveryStatus" class="status">SSDP Active (UDP 1900) &middot; Registered with cloud</div>
+  <div class="sidebar-section-label">Workspace</div>
+  <nav class="sidebar-nav">
+    <div class="nav-item active" data-view="jellyfin">
+      <span class="nav-icon">📺</span>
+      <span class="nav-label">Jellyfin Live TV</span>
+      <span class="nav-pill" id="navPillChannels">0</span>
+    </div>
+    <div class="nav-item" data-view="updater">
+      <span class="nav-icon">🔄</span>
+      <span class="nav-label">TV Auto-Updater</span>
+      <span class="nav-pill" id="navPillUpdater">OFF</span>
+    </div>
+    <div class="nav-item" data-view="streams">
+      <span class="nav-icon">📡</span>
+      <span class="nav-label">Active Streams</span>
+      <span class="nav-pill" id="navPillStreams">0</span>
+    </div>
+    <div class="nav-item" data-view="transcode">
+      <span class="nav-icon">🎬</span>
+      <span class="nav-label">Transcode &amp; Jobs</span>
+      <span class="nav-pill" id="navPillJobs">0</span>
+    </div>
+    <div class="nav-item" data-view="network">
+      <span class="nav-icon">⚙️</span>
+      <span class="nav-label">Drive &amp; Network</span>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="sidebar-account" id="sidebarAccountCard" title="Manage Google Drive connection">
+      <span class="account-dot" id="sidebarAccountDot"></span>
+      <div class="account-meta">
+        <div class="account-title" id="sidebarAccountTitle">Google Drive</div>
+        <div class="account-sub" id="sidebarAccountSub">Checking...</div>
       </div>
     </div>
-    <p class="muted" style="margin-top:10px;">The Roku app automatically detects this PC on your home Wi-Fi/LAN and offloads all Google Drive video transcoding locally.</p>
   </div>
+</aside>
 
-  <div class="card">
-    <h3>Active Roku Streams</h3>
-    <div id="activeStreams" class="muted">No active streams right now.</div>
-  </div>
+<!-- ── Main Workspace ── -->
+<div class="workspace">
+  <header class="topbar">
+    <div class="topbar-title-wrap">
+      <span class="topbar-title" id="topbarTitle">Jellyfin Live TV</span>
+      <span class="topbar-sub" id="topbarSub">24/7 M3U tuner &amp; XMLTV guide powered by tv-transcoder</span>
+    </div>
+    <div class="topbar-status-group">
+      <span class="ip-pill" id="topbarIpPill">Detecting IP...</span>
+      <span class="status-pill"><span class="status-dot"></span>ONLINE</span>
+    </div>
+  </header>
 
-  <div class="card">
-    <h3>Jobs (Manual Transcoding)</h3>
-    <div id="jobs"></div>
-  </div>
+  <main class="content-scroll">
+
+    <!-- ══ VIEW 1: JELLYFIN LIVE TV ══ -->
+    <section class="view-panel active" id="view-jellyfin">
+      <div class="card" id="jellyfinChannelsCard">
+        <div class="card-header">
+          <h3>Jellyfin Tuner &amp; XMLTV Guide URLs</h3>
+          <div id="jfSummaryBadges" style="display:flex; gap:6px; flex-wrap:wrap;">
+            <span class="badge" id="jfChannelCount">0 channels</span>
+            <span class="badge" id="jfActiveCount">0 active streams</span>
+            <span class="badge" id="jfRotationTimer">Next rotation: --</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="url-box" style="margin-bottom:0;">
+            <div class="url-row">
+              <div>
+                <label style="margin-bottom:3px;">M3U Tuner URL (Jellyfin Dashboard &rarr; Live TV &rarr; M3U Tuner)</label>
+                <code id="jfM3uUrl">http://127.0.0.1:4300/channels.m3u</code>
+              </div>
+              <button id="jfCopyM3uBtn" class="secondary">Copy M3U</button>
+            </div>
+            <div class="url-row">
+              <div>
+                <label style="margin-bottom:3px;">XMLTV Guide URL (Jellyfin Dashboard &rarr; Live TV &rarr; XMLTV)</label>
+                <code id="jfEpgUrl">http://127.0.0.1:4300/epg.xml</code>
+              </div>
+              <button id="jfCopyEpgBtn" class="secondary">Copy XMLTV</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Media Sources &amp; Schedule Settings</h3>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button id="jfSaveBtn">Save Settings</button>
+            <button id="jfRescanBtn" class="secondary">Rescan Library</button>
+            <button id="jfShuffleBtn" class="secondary">Shuffle Schedule Now</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="row" style="margin-bottom:12px;">
+            <div>
+              <label>Media Source</label>
+              <select id="jfSourceMode">
+                <option value="drive">Google Drive (Recommended &mdash; zero rclone buffering)</option>
+                <option value="local">Local Folders</option>
+                <option value="both">Both Google Drive + Local Folders</option>
+              </select>
+            </div>
+            <div>
+              <label>Stream Mode</label>
+              <select id="jfStreamMode">
+                <option value="DirectRemux">Direct Remux (0% video CPU, auto-fallback)</option>
+                <option value="Transcode">Transcode (720p H.264)</option>
+              </select>
+            </div>
+            <div style="max-width:120px; min-width:100px;">
+              <label>Rotation (hrs)</label>
+              <input id="jfRotationHours" type="text" value="12" />
+            </div>
+            <div style="max-width:120px; min-width:100px;">
+              <label>Auto-Scan (hrs)</label>
+              <input id="jfAutoScanHours" type="text" value="6" />
+            </div>
+            <div style="max-width:120px; min-width:100px;">
+              <label>Burst Buffer (s)</label>
+              <input id="jfBurstSeconds" type="text" value="15" />
+            </div>
+          </div>
+
+          <div id="jfDriveInputs" style="margin-bottom:10px;">
+            <div class="row" style="margin-bottom:8px;">
+              <div>
+                <label>Google Drive TV Shows Folder ID <span id="jfDriveTvName" class="muted"></span></label>
+                <input id="jfDriveTvFolderId" type="text" placeholder="Paste Folder ID or browse below..." />
+              </div>
+              <div>
+                <label>Google Drive Movies Folder ID <span id="jfDriveMoviesName" class="muted"></span></label>
+                <input id="jfDriveMoviesFolderId" type="text" placeholder="Paste Folder ID or browse below..." />
+              </div>
+              <div style="flex:0;">
+                <button id="jfBrowseDriveFoldersBtn" class="secondary">Browse Drive Folders</button>
+              </div>
+            </div>
+            <div id="jfDriveFolderPicker" class="files" style="display:none; margin-top:6px;"></div>
+          </div>
+
+          <div id="jfLocalInputs" style="display:none; margin-bottom:10px;">
+            <div class="row">
+              <div>
+                <label>Local TV Shows Folder Path</label>
+                <input id="jfTvShowsFolder" type="text" placeholder="e.g. D:\Media\TV Shows" />
+              </div>
+              <div>
+                <label>Local Movies Folder Path</label>
+                <input id="jfMoviesFolder" type="text" placeholder="e.g. D:\Media\Movies" />
+              </div>
+            </div>
+          </div>
+
+          <div id="jfStatusMsg" class="muted" style="min-height:18px;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Channel Guide Lineup</h3>
+          <span class="muted">Auto-rotates every block &middot; Synced with /epg.xml</span>
+        </div>
+        <div class="card-body">
+          <div id="jfChannelsEmpty" class="muted">No channels scanned yet. Select your TV Shows and Movies folders above and click Rescan Library.</div>
+          <div id="jfChannelsList" class="files" style="max-height:320px; display:none;"></div>
+          <div id="jfLogs" class="log-box" style="display:none;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ VIEW 2: TV AUTO-UPDATER (AUTOMATIC WISH LIST) ══ -->
+    <section class="view-panel" id="view-updater">
+      <div class="card">
+        <div class="card-header">
+          <h3>Automatic TV Show Updater (Wish List)</h3>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button id="auSaveBtn">Save Settings</button>
+            <button id="auCheckNowBtn" class="secondary">Check RSS Now</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:10px 12px; background:#171717; border:1px solid #2a2a2a; border-radius:2px; margin-bottom:12px;">
+            <label style="display:flex; align-items:center; gap:8px; margin:0; cursor:pointer; color:#f0f0f0; font-size:12.5px;">
+              <input type="checkbox" id="auEnabled" style="width:15px; height:15px; accent-color:#31a8ff; cursor:pointer;" />
+              <span>Automatically check TV RSS for new episodes of all shows in my TV folder</span>
+            </label>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <span class="badge" id="auShowsBadge">0 shows monitored</span>
+              <span class="badge" id="auNextCheckBadge">Paused</span>
+            </div>
+          </div>
+
+          <div class="row" style="margin-bottom:12px;">
+            <div style="max-width:160px; min-width:130px;">
+              <label>Check Every (minutes)</label>
+              <input id="auIntervalMinutes" type="text" value="30" />
+            </div>
+            <div style="max-width:170px; min-width:140px;">
+              <label>Preferred Quality</label>
+              <select id="auPreferredQuality">
+                <option value="720p" selected>720p (Recommended)</option>
+                <option value="1080p">1080p</option>
+                <option value="any">Any Quality</option>
+              </select>
+            </div>
+            <div>
+              <label>Downloader Server URL</label>
+              <input id="auDownloaderUrl" type="text" placeholder="http://download.butfree.online:4000" />
+            </div>
+            <div>
+              <label>Downloader Key (optional)</label>
+              <input id="auDownloaderKey" type="text" placeholder="Leave blank if open or set in .env" />
+            </div>
+          </div>
+
+          <div class="row" style="margin-bottom:12px;">
+            <div>
+              <label>Custom TV RSS URL (optional &mdash; defaults to tv/server EZTV feeds)</label>
+              <input id="auCustomRssUrl" type="text" placeholder="https://myrss.org/eztv" />
+            </div>
+          </div>
+
+          <div style="display:flex; gap:18px; flex-wrap:wrap; margin-bottom:10px;">
+            <label style="display:flex; align-items:center; gap:6px; margin:0; cursor:pointer;">
+              <input type="checkbox" id="auTranscodeBeforeUpload" checked style="accent-color:#31a8ff;" />
+              <span>Transcode to Roku/Jellyfin-friendly MP4 before Drive upload</span>
+            </label>
+            <label style="display:flex; align-items:center; gap:6px; margin:0; cursor:pointer;">
+              <input type="checkbox" id="auAutoRescan" checked style="accent-color:#31a8ff;" />
+              <span>Auto-rescan Jellyfin channels when new episodes finish</span>
+            </label>
+          </div>
+
+          <div id="auStatusMsg" class="muted" style="min-height:18px;"></div>
+          <div class="muted" style="margin-top:6px; font-size:11.5px;">
+            Note: If Google Drive was connected earlier with read-only permissions, disconnect &amp; reconnect Google Drive in <strong>Drive &amp; Network</strong> once so the downloader can upload new episodes to your TV folder.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Monitored TV Shows (Auto-Populated from TV Folder)</h3>
+          <span class="muted">Click a show's button to pause or resume monitoring</span>
+        </div>
+        <div class="card-body">
+          <div id="auShowsEmpty" class="muted">No TV shows found yet. Scan your Google Drive TV folder in Jellyfin Live TV first.</div>
+          <div id="auShowsList" class="files" style="max-height:240px; display:none;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Auto-Download History &amp; Activity Log</h3>
+          <button id="auClearHistoryBtn" class="secondary" style="padding:4px 9px; font-size:11.5px;">Clear History</button>
+        </div>
+        <div class="card-body">
+          <div id="auHistoryList" class="muted">No automatic downloads queued yet.</div>
+          <div id="auLogs" class="log-box" style="display:none;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ VIEW 3: ACTIVE STREAMS ══ -->
+    <section class="view-panel" id="view-streams">
+      <div class="card">
+        <div class="card-header">
+          <h3>Active Roku HLS Streams</h3>
+          <span class="muted">Offloaded from Roku on your local network</span>
+        </div>
+        <div class="card-body">
+          <div id="activeStreams" class="muted">No active streams right now.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Active Jellyfin Live TV Streams</h3>
+          <span class="muted">Continuous MPEG-TS channels currently tuned in</span>
+        </div>
+        <div class="card-body">
+          <div id="jfActiveStreamsList" class="muted">No active Jellyfin Live TV streams right now.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ VIEW 3: TRANSCODE & JOBS ══ -->
+    <section class="view-panel" id="view-transcode">
+      <div class="card">
+        <div class="card-header">
+          <h3>Select Google Drive Video</h3>
+          <div style="display:flex; gap:6px;">
+            <button id="loadFileBtn" class="secondary">Load File Info</button>
+            <button id="browseBtn" class="secondary">Browse Drive Videos</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <label>Paste a Drive File ID or URL</label>
+          <input id="fileId" type="text" placeholder="1AbC... or https://drive.google.com/file/d/..." />
+          <div id="fileInfo" class="muted" style="margin-top:8px;"></div>
+          <div id="fileList" class="files" style="margin-top:8px; display:none;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Transcode Preset</h3>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div>
+              <label>Resolution / Preset</label>
+              <select id="setting">
+                <option value="360p">360p - Mobile / Fast</option>
+                <option value="480p">480p - Low bandwidth</option>
+                <option value="720p" selected>720p - Roku Balanced (recommended)</option>
+                <option value="1080p">1080p - High quality</option>
+              </select>
+            </div>
+            <div>
+              <label>Title (optional)</label>
+              <input id="title" type="text" placeholder="My Video" />
+            </div>
+            <div style="flex:0;">
+              <button id="startBtn">Start Transcode</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Manual Transcoding Jobs</h3>
+        </div>
+        <div class="card-body">
+          <div id="jobs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ VIEW 4: DRIVE & NETWORK ══ -->
+    <section class="view-panel" id="view-network">
+      <div class="card">
+        <div class="card-header">
+          <h3>Google Drive Connection</h3>
+        </div>
+        <div class="card-body">
+          <div id="authStatus" class="status">Checking...</div>
+          <div style="margin-top:10px; display:flex; gap:8px;">
+            <button id="loginBtn">Connect Google Drive</button>
+            <button id="logoutBtn" class="secondary" style="display:none;">Disconnect</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Network &amp; Roku Auto-Discovery</h3>
+        </div>
+        <div class="card-body">
+          <div class="stat-grid">
+            <div class="stat-tile">
+              <div class="stat-tile-label">Detected Local Network IP (for Roku &amp; Jellyfin)</div>
+              <div class="stat-tile-val"><code id="localIpDisplay" style="font-size:13px;">Detecting...</code></div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-tile-label">Auto-Discovery Status</div>
+              <div id="discoveryStatus" class="status" style="margin-top:2px;">SSDP Active (UDP 1900) &middot; Registered with cloud</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-tile-label">FFmpeg / FFprobe</div>
+              <div id="ffmpegHealthStatus" class="stat-tile-val">Checking...</div>
+            </div>
+          </div>
+          <p class="muted" style="margin-top:12px;">The Roku app automatically detects this PC on your home Wi-Fi/LAN and offloads Google Drive video transcoding locally.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
 </div>
 
 <script src="/public/app.js"></script>

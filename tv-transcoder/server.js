@@ -9,6 +9,8 @@ import dgram from 'dgram';
 import { fileURLToPath } from 'url';
 import crypto from 'crypto';
 import { pipeline, Readable } from 'stream';
+import { registerJellyfinChannelsRoutes } from './jellyfin-channels.js';
+import { registerTvAutoUpdaterRoutes } from './tv-auto-updater.js';
 
 // Suppress normal client disconnections and stream aborts so they never crash the app
 process.on('uncaughtException', (err) => {
@@ -1575,7 +1577,7 @@ app.get('/auth/google', (req, res) => {
   url.searchParams.set('client_id', GOOGLE_CLIENT_ID);
   url.searchParams.set('redirect_uri', GOOGLE_REDIRECT_URI);
   url.searchParams.set('response_type', 'code');
-  url.searchParams.set('scope', 'https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.metadata.readonly');
+  url.searchParams.set('scope', 'https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/drive');
   url.searchParams.set('access_type', 'offline');
   url.searchParams.set('prompt', 'consent');
   res.redirect(url.toString());
@@ -1686,6 +1688,27 @@ app.delete('/api/jobs/:id', (req, res) => {
   jobs.delete(job.id);
   saveJobs();
   res.json({ ok: true });
+});
+
+// Jellyfin Live TV Channels (M3U Tuner + XMLTV EPG + MPEG-TS Streams)
+const jellyfinChannels = registerJellyfinChannelsRoutes(app, {
+  DATA_DIR,
+  PORT,
+  FFMPEG,
+  FFPROBE,
+  getOrigin,
+  getAccessToken,
+  driveInputSessions,
+  killProcessTree
+});
+
+// Automatic TV Show Updater (Wish List tie-in to TV RSS + Downloader Server)
+registerTvAutoUpdaterRoutes(app, {
+  DATA_DIR,
+  MAIN_SERVER_URL,
+  TORRENT_SERVER_URL,
+  getAccessToken,
+  jellyfinChannels
 });
 
 // Roku feed endpoint

@@ -40,6 +40,8 @@
     },
     "files": [
       "server.js",
+      "jellyfin-channels.js",
+      "tv-auto-updater.js",
       "electron-main.js",
       "package.json",
       ".env",

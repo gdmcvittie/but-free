@@ -114,7 +114,7 @@ export default function Sidebar({
             title="Freevee Television Workstation"
           >
             <div className="adobe-app-badge" style={{ background: '#7c3aed', color: '#fff' }}>
-              <span className="adobe-app-badge-text">Ft</span>
+              <span className="adobe-app-badge-text">Fv</span>
             </div>
             <div className="sidebar-brand-meta">
               <span className="sidebar-brand-title">FREEVEE</span>
